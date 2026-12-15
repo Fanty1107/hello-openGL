@@ -1,0 +1,16 @@
+#pragma once
+#include <GLFW/glfw3.h>
+#include <string>
+
+namespace fygl{
+    struct Window{
+        GLFWwindow *w_ptr;
+        const int width;
+        const int height;
+        const std::string windowName;
+        bool shouldClose() { return glfwWindowShouldClose(w_ptr);}
+        void initWindow();
+        Window(const int w, const int h, const std::string wN);
+        ~Window();
+    };
+}
