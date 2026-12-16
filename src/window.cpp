@@ -13,7 +13,7 @@ namespace fygl {
     }
     void Window::initWindow() {
         if (!glfwInit()) {
-        std::cerr << "Error: Init glfw\n";
+            std::cerr << "Error: Init glfw\n";
             return;
         }
         glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 4);

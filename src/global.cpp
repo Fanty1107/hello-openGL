@@ -13,8 +13,13 @@ namespace setGL {
     void error_callback(int error, const char *description){
         std::cerr << "[Error: " << error << "] ->" << description << '\n';
     }
+    void framebuffer_size_callback(GLFWwindow *win, int width, int height){
+        (void)win;
+        glViewport(0, 0, width, height);
+    }
     void callbacks(GLFWwindow *window){
-        glfwSetKeyCallback(window, key_callback);
         glfwSetErrorCallback(error_callback);
+        glfwSetKeyCallback(window, key_callback);
+        glfwSetFramebufferSizeCallback(window, framebuffer_size_callback);
     }
 }
