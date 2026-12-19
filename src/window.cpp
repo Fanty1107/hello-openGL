@@ -1,5 +1,7 @@
-#include "window.hpp"
 #include <iostream>
+
+#include "window.hpp"
+
 
 namespace fygl {
     Window::Window(GLFWwindow *win, const int w, const int h, const std::string wN) :
@@ -11,7 +13,7 @@ namespace fygl {
         glfwDestroyWindow(w_ptr);
         glfwTerminate();
     }
-    void Window::initWindow() {
+    void Window::init_window() {
         if (!glfwInit()) {
             std::cerr << "Error: Init glfw\n";
             return;

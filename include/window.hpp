@@ -11,8 +11,8 @@ namespace fygl {
         const int width;
         const int height;
         const std::string windowName;
-        bool shouldClose() { return glfwWindowShouldClose(w_ptr); }
-        void initWindow();
+        bool should_close() { return glfwWindowShouldClose(w_ptr); }
+        void init_window();
         Window(const int w, const int h, const std::string wN);
         Window(GLFWwindow *win, const int w, const int h, const std::string wN);
         ~Window();

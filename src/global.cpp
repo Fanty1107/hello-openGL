@@ -1,5 +1,8 @@
-#include "global.hpp"
 #include <iostream>
+
+#include "global.hpp"
+
+
 namespace setGL {
     void key_callback(GLFWwindow *win, int key, int scancode, int action,
                             int mods) {
@@ -7,7 +10,7 @@ namespace setGL {
         std::cout << "Scancode: " << scancode << std::endl;
         std::cout << "Mods: " << mods << std::endl;
         if (key == GLFW_KEY_ESCAPE && action == GLFW_PRESS) {
-        glfwSetWindowShouldClose(win, true);
+        	glfwSetWindowShouldClose(win, true);
         }
     }
     void error_callback(int error, const char *description){
