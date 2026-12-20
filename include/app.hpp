@@ -7,6 +7,8 @@ namespace appgl {
     enum STATUS_GL{
         ERROR_GLAD_INIT,
         ERROR_COMP_SHADERS,
+        ERROR_READ_FILE,
+        ERROR_LINK_SHADERS,
         SUCESS,
         UNKOWN,
     };
@@ -21,6 +23,7 @@ namespace appgl {
     class App {
     	private:
     		STATUS_GL init_triangle();
+    		bool sucess_comp(const unsigned int& shader);
     	public:
         	fygl::Window *main_window;
         	STATUS_GL init();

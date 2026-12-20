@@ -2,14 +2,9 @@
 
 #include "app.hpp"
 
+#include "global.hpp"
 
 namespace appgl {
-	const char *vertexShaderSource = "#version 330 core\n"
-    "layout (location = 0) in vec3 aPos;\n"
-    "void main()\n"
-    "{\n"
-    "   gl_Position = vec4(aPos.x, aPos.y, aPos.z, 1.0);\n"
-    "}\0";
     App::App(fygl::Window *win) : main_window(win) {}
 
     STATUS_GL App::init_triangle(){
@@ -19,6 +14,18 @@ namespace appgl {
      	 	 0.5f, -0.5f, 0.0f,
      	 	 0.0f,  0.5f, 0.0f
     	};
+    	size_t size_vertex = 0;
+    	size_t size_frag = 0;
+		std::unique_ptr<char[]> vertexShaderSource = setGL::read_file("../shaders/vertex.glsl", &size_vertex);
+		std::unique_ptr<char[]> fragmentShaderSource = setGL::read_file("../shaders/fragment.glsl", &size_frag);
+		if (!vertexShaderSource || !fragmentShaderSource) {
+			return STATUS_GL::ERROR_READ_FILE;	
+		}
+		const GLchar* vertex_cptr = vertexShaderSource.get();
+		const GLint len_vertex = static_cast<GLint>(size_vertex);
+		const GLchar* fragment_cptr = fragmentShaderSource.get();
+		const GLint len_frag = static_cast<GLint>(size_frag);
+
     	unsigned int VBO{};
     	//gen vertex buffer objs
     	glGenBuffers(1, &VBO);
@@ -34,31 +41,72 @@ namespace appgl {
     	glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
     	//create a shader object, passing the type of shader we need, GLuint is unsigned int
     	GLuint vertexShader = glCreateShader(GL_VERTEX_SHADER);
-    	//Attach the shader source to vetexShader object, 
+    	//Attach the shader source to vertexShader object, 
     	//1 here specify how many strings we are passing as source code, the string passed is a addrs of a pointer 
     	//the last arg specify an array of strings length
-    	glShaderSource(vertexShader, 1, &vertexShaderSource, nullptr);
+    	glShaderSource(vertexShader, 1, &vertex_cptr, &len_vertex);
     	//OpenGL needs to compile the shaders in runtime
     	glCompileShader(vertexShader);
     	//Check if the compilation was successful
-    	int sucess{};
-		char infoLog[512];
-		glGetShaderiv(vertexShader, GL_COMPILE_STATUS, &sucess);
-		if (!sucess) {
-			glad_glGetShaderInfoLog(vertexShader, 512, nullptr, infoLog);
-			std::cerr << "Error in compiling shaders: " << infoLog << std::endl; 
-			return ERROR_COMP_SHADERS;
+    	if (!sucess_comp(vertexShader)) {
+    		return STATUS_GL::ERROR_COMP_SHADERS;	
+    	}
+		unsigned int fragmentShader = glCreateShader(GL_FRAGMENT_SHADER);
+		glShaderSource(fragmentShader, 1, &fragment_cptr, &len_frag);
+		glCompileShader(fragmentShader);
+		if (!sucess_comp(fragmentShader)) {
+			return STATUS_GL::ERROR_COMP_SHADERS;
 		}
-		//TODO: continue in fragment shader
+		//linking and creating a shader program
+		unsigned int shaderProgram = glCreateProgram();
+		glAttachShader(shaderProgram, vertexShader);
+		glAttachShader(shaderProgram, fragmentShader);
+		glLinkProgram(shaderProgram);
+		int sucess{};
+		char info_log[512];
+		glGetProgramiv(shaderProgram, GL_LINK_STATUS, &sucess);
+		if (!sucess) {
+			glGetProgramInfoLog(shaderProgram, 512, nullptr, info_log);
+			std::cerr << "Error in linking shders: " << info_log << std::endl;
+			return STATUS_GL::ERROR_LINK_SHADERS;
+		}
+		//use that and delete shaders already linked
+		glUseProgram(shaderProgram);
+		glDeleteShader(vertexShader);
+		glDeleteShader(fragmentShader);
+
+		/*specify how the openGL should interpret the data i passed in
+		 the first arg is the position vertex attribute i specify that in ../shaders/vertex.glsl
+		 the second is the size of the vertex, in this case is vec3
+		 the third specify which data type should use, vec is all floats	
+		 the rest check a doc
+		  */
+		glVertexAttribPointer(0 , 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), static_cast<void*>(0));
+		glEnableVertexAttribArray(0);
+		//TODO: continue with vertex array object(VAO)
 
 		return SUCESS;	
+    }
+    bool App::sucess_comp(const unsigned int &shader){
+    	int sucess{};
+    	char info_log[512];
+    	glGetShaderiv(shader, GL_COMPILE_STATUS, &sucess);
+    	if (!sucess) {
+    		glGetShaderInfoLog(shader, 512, nullptr, info_log);
+			std::cerr << "Error in compiling shaders: " << info_log << std::endl; 
+			return false;
+    	}
+    	return true;
     }
     STATUS_GL App::init(){
         if (!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress)) {
             std::cerr << "Failed to init GLAD\n";
             return STATUS_GL::ERROR_GLAD_INIT;
         }
-        init_triangle();
+        STATUS_GL result = init_triangle();
+        if (!(result == SUCESS)) {
+       		return result; 
+        }
         glViewport(0, 0, main_window->width, main_window->height);
         return STATUS_GL::SUCESS;
     }
