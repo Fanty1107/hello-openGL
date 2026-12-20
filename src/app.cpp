@@ -5,6 +5,9 @@
 #include "global.hpp"
 
 namespace appgl {
+//TODO: Refactor this all of this triangle init in other file
+	Triangle::Triangle(){}
+	Triangle t{};
     App::App(fygl::Window *win) : main_window(win) {}
 
     STATUS_GL App::init_triangle(){
@@ -26,19 +29,6 @@ namespace appgl {
 		const GLchar* fragment_cptr = fragmentShaderSource.get();
 		const GLint len_frag = static_cast<GLint>(size_frag);
 
-    	unsigned int VBO{};
-    	//gen vertex buffer objs
-    	glGenBuffers(1, &VBO);
-    	//Binding the VBO to GL_ARRAY_BUFFER, 
-    	//all GL_ARRAY_BUFFER calls refers to VBO at this point
-    	glBindBuffer(GL_ARRAY_BUFFER, VBO);
-    	/*Copy the data in vertices to GL_ARRAY_BUFFER
-    	 4 arg specify how we want the gpu to manage that data,
-		 GL_STATIC_DRAW = data set once and used many times
-		 GL_STREAM_DRAW = data set once and used at most few times
-		 GL_DYNAMIC_DRAW = data is changed a lot and used many times
-		*/
-    	glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
     	//create a shader object, passing the type of shader we need, GLuint is unsigned int
     	GLuint vertexShader = glCreateShader(GL_VERTEX_SHADER);
     	//Attach the shader source to vertexShader object, 
@@ -70,22 +60,32 @@ namespace appgl {
 			std::cerr << "Error in linking shders: " << info_log << std::endl;
 			return STATUS_GL::ERROR_LINK_SHADERS;
 		}
-		//use that and delete shaders already linked
-		glUseProgram(shaderProgram);
 		glDeleteShader(vertexShader);
 		glDeleteShader(fragmentShader);
 
-		/*specify how the openGL should interpret the data i passed in
-		 the first arg is the position vertex attribute i specify that in ../shaders/vertex.glsl
-		 the second is the size of the vertex, in this case is vec3
-		 the third specify which data type should use, vec is all floats	
-		 the rest check a doc
-		  */
-		glVertexAttribPointer(0 , 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), static_cast<void*>(0));
-		glEnableVertexAttribArray(0);
-		//TODO: continue with vertex array object(VAO)
+		unsigned int VAO{}, VBO{};
+		glGenVertexArrays(1, &VAO);
+    	glGenBuffers(1, &VBO);
+    	// bind the Vertex Array Object first, then bind and set vertex buffer(s), and then configure vertex attributes(s).
+    	glBindVertexArray(VAO);
 
-		return SUCESS;	
+    	glBindBuffer(GL_ARRAY_BUFFER, VBO);
+    	glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
+
+    	glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void*)0);
+    	glEnableVertexAttribArray(0);
+
+    	// note that this is allowed, the call to glVertexAttribPointer registered VBO as the vertex attribute's bound vertex buffer object so afterwards we can safely unbind
+    	glBindBuffer(GL_ARRAY_BUFFER, 0); 
+
+    	// You can unbind the VAO afterwards so other VAO calls won't accidentally modify this VAO, but this rarely happens. Modifying other
+    	// VAOs requires a call to glBindVertexArray anyways so we generally don't unbind VAOs (nor VBOs) when it's not directly necessary.
+    	glBindVertexArray(0);
+    	t.VAO = VAO;
+    	t.VBO = VBO;
+    	t.shaderProgram = shaderProgram;
+
+		return STATUS_GL::SUCESS;	
     }
     bool App::sucess_comp(const unsigned int &shader){
     	int sucess{};
@@ -104,7 +104,8 @@ namespace appgl {
             return STATUS_GL::ERROR_GLAD_INIT;
         }
         STATUS_GL result = init_triangle();
-        if (!(result == SUCESS)) {
+		std::cout << "Triangle init: " << status_to_string(result) << std::endl;
+        if (!(result == STATUS_GL::SUCESS)) {
        		return result; 
         }
         glViewport(0, 0, main_window->width, main_window->height);
@@ -135,10 +136,31 @@ namespace appgl {
                 cur_color = color_to_color(++i, n, color1, color2);
             }
             win_clear(cur_color);
+            glUseProgram(t.shaderProgram);
+            glBindVertexArray(t.VAO);
+            glDrawArrays(GL_TRIANGLES,0,3);
 
             //check calls and swap buffer
             glfwPollEvents();
             glfwSwapBuffers(main_window->w_ptr);
         }
     }
+
+    constexpr std::string_view status_to_string(STATUS_GL s){
+    		switch (s) {
+    			case appgl::STATUS_GL::ERROR_GLAD_INIT:
+    					return "Error glad init";
+    			case appgl::STATUS_GL::ERROR_COMP_SHADERS:
+    					return "Error compiling shaders";
+    			case appgl::STATUS_GL::ERROR_LINK_SHADERS:
+    					return "Error linking shaders";
+    			case appgl::STATUS_GL::ERROR_READ_FILE:
+    					return "Error reading file";
+    			case appgl::STATUS_GL::SUCESS:
+    					return "OK: SUCESS";
+    			case appgl::STATUS_GL::UNKOWN:
+    					return "UNKOWN case";
+    		}
+    		return "ERROR MASTER SUPREME";
+    	}
 } // namespace appgl
