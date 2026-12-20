@@ -14,4 +14,15 @@ namespace setGL {
     void framebuffer_size_callback(GLFWwindow *win, int width, int height);
     void callbacks(GLFWwindow *win);
 	std::unique_ptr<char[]> read_file(std::filesystem::path const&, std::size_t* out_size = nullptr);
+
+	enum class STATUS_GL{
+        ERROR_GLAD_INIT,
+        ERROR_COMP_SHADERS,
+        ERROR_READ_FILE,
+        ERROR_LINK_SHADERS,
+        SUCESS,
+        UNKOWN,
+    };
+    std::string_view status_to_string(STATUS_GL);
+
 }

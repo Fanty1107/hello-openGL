@@ -1,18 +1,10 @@
 #pragma once
 #include <glad/glad.h>
 
+#include "global.hpp"
 #include "window.hpp"
 
 namespace appgl {
-    enum class STATUS_GL{
-        ERROR_GLAD_INIT,
-        ERROR_COMP_SHADERS,
-        ERROR_READ_FILE,
-        ERROR_LINK_SHADERS,
-        SUCESS,
-        UNKOWN,
-    };
-    constexpr std::string_view status_to_string(STATUS_GL);
     struct Triangle {
     	unsigned int VAO;	
     	unsigned int VBO;
@@ -31,11 +23,11 @@ namespace appgl {
     };
     class App {
     	private:
-    		STATUS_GL init_triangle();
+			setGL::STATUS_GL init_triangle();
     		bool sucess_comp(const unsigned int& shader);
     	public:
         	fygl::Window *main_window;
-        	STATUS_GL init();
+			setGL::STATUS_GL init();
         	void render();
         	void win_clear(RGB& color);
         	App(fygl::Window *win);

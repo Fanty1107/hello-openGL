@@ -7,9 +7,11 @@
 namespace setGL {
     void key_callback(GLFWwindow *win, int key, int scancode, int action,
                             int mods) {
-        std::cout << "Key: " << key << " pressed\n";
-        std::cout << "Scancode: " << scancode << std::endl;
-        std::cout << "Mods: " << mods << std::endl;
+        (void)mods;
+        (void)scancode;
+    //    std::cout << "Key: " << key << " pressed\n";
+    //    std::cout << "Scancode: " << scancode << std::endl;
+    //    std::cout << "Mods: " << mods << std::endl;
         if (key == GLFW_KEY_ESCAPE && action == GLFW_PRESS) {
         	glfwSetWindowShouldClose(win, true);
         }
@@ -56,4 +58,22 @@ namespace setGL {
     }
     return buf;
 }
+    std::string_view status_to_string(STATUS_GL s){
+    		switch (s) {
+    			case STATUS_GL::ERROR_GLAD_INIT:
+    					return "Error glad init";
+    			case STATUS_GL::ERROR_COMP_SHADERS:
+    					return "Error compiling shaders";
+    			case STATUS_GL::ERROR_LINK_SHADERS:
+    					return "Error linking shaders";
+    			case STATUS_GL::ERROR_READ_FILE:
+    					return "Error reading file";
+    			case STATUS_GL::SUCESS:
+    					return "OK: SUCESS";
+    			case STATUS_GL::UNKOWN:
+    					return "UNKOWN case";
+    		}
+    		return "ERROR MASTER SUPREME";
+    	}
+
 }

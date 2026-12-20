@@ -5,7 +5,8 @@
 #include "global.hpp"
 
 namespace appgl {
-//TODO: Refactor this all of this triangle init in other file
+//TODO: Refactor this all of this triangle init in other file maybe change the names too
+	using namespace setGL;
 	Triangle::Triangle(){}
 	Triangle t{};
     App::App(fygl::Window *win) : main_window(win) {}
@@ -127,8 +128,8 @@ namespace appgl {
     void App::render() {
         int n = 200;
         int i = 0;
-        RGB color1(1.0f, 0.0f, 0.0f);
-        RGB color2(0.0f, 0.0f, 1.0f);
+        RGB color1(1.0f, 0.0f, 0.6f);
+        RGB color2(0.0f, 0.3f, 0.0f);
         RGB cur_color;
         while (!main_window->should_close()) {
             //render
@@ -146,21 +147,4 @@ namespace appgl {
         }
     }
 
-    constexpr std::string_view status_to_string(STATUS_GL s){
-    		switch (s) {
-    			case appgl::STATUS_GL::ERROR_GLAD_INIT:
-    					return "Error glad init";
-    			case appgl::STATUS_GL::ERROR_COMP_SHADERS:
-    					return "Error compiling shaders";
-    			case appgl::STATUS_GL::ERROR_LINK_SHADERS:
-    					return "Error linking shaders";
-    			case appgl::STATUS_GL::ERROR_READ_FILE:
-    					return "Error reading file";
-    			case appgl::STATUS_GL::SUCESS:
-    					return "OK: SUCESS";
-    			case appgl::STATUS_GL::UNKOWN:
-    					return "UNKOWN case";
-    		}
-    		return "ERROR MASTER SUPREME";
-    	}
 } // namespace appgl
