@@ -7,13 +7,14 @@
 #include <filesystem>
 #include <memory>
 
-namespace setGL {
+namespace globGL {
     void error_callback(int error, const char *description);
     void key_callback(GLFWwindow *win, int key, int scancode, int action,
                             int mods);
     void framebuffer_size_callback(GLFWwindow *win, int width, int height);
     void callbacks(GLFWwindow *win);
 	std::unique_ptr<char[]> read_file(std::filesystem::path const&, std::size_t* out_size = nullptr);
+    bool sucess_comp(const unsigned int& shader);
 
 	enum class STATUS_GL{
         ERROR_GLAD_INIT,
@@ -24,5 +25,6 @@ namespace setGL {
         UNKOWN,
     };
     std::string_view status_to_string(STATUS_GL);
+    void log_status(const std::string_view& message,STATUS_GL);
 
 }

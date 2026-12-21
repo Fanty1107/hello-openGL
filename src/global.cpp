@@ -4,7 +4,7 @@
 #include "global.hpp"
 
 
-namespace setGL {
+namespace globGL {
     void key_callback(GLFWwindow *win, int key, int scancode, int action,
                             int mods) {
         (void)mods;
@@ -75,5 +75,37 @@ namespace setGL {
     		}
     		return "ERROR MASTER SUPREME";
     	}
-
+	void log_status(const std::string_view& message, STATUS_GL s){
+    	switch (s) {
+    		case STATUS_GL::ERROR_GLAD_INIT:
+				std::cerr << message << " Error glad init" << std::endl;
+				break;
+    		case STATUS_GL::ERROR_COMP_SHADERS:
+				std::cerr << message << " Error compiling shaders" << std::endl;
+				break;
+    		case STATUS_GL::ERROR_LINK_SHADERS:
+				std::cerr << message << " Error linking shaders" << std::endl;
+				break;
+    		case STATUS_GL::ERROR_READ_FILE:
+				std::cerr << message << " Error reading file" << std::endl;
+				break;
+    		case STATUS_GL::SUCESS:
+				std::cout << message << " OK: SUCESS" << std::endl;
+				break;
+    		case STATUS_GL::UNKOWN:
+				std::cerr << message << " UNKOWN case" << std::endl;
+				break;
+    	}
+	}
+    bool sucess_comp(const unsigned int &shader){
+    	int sucess{};
+    	char info_log[512];
+    	glGetShaderiv(shader, GL_COMPILE_STATUS, &sucess);
+    	if (!sucess) {
+    		glGetShaderInfoLog(shader, 512, nullptr, info_log);
+			std::cerr << "Error in compiling shaders: " << info_log << std::endl; 
+			return false;
+    	}
+    	return true;
+    }
 }
