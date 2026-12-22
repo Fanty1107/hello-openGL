@@ -12,6 +12,7 @@ namespace fygl {
     Window::~Window() {
         glfwDestroyWindow(w_ptr);
         glfwTerminate();
+		std::cout << "[OK]: Window close successfully" << std::endl;
     }
     void Window::init_window() {
         if (!glfwInit()) {

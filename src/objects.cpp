@@ -4,7 +4,11 @@
 
 
 namespace objGL {
-	Triangle::Triangle(){}
+	Triangle::Triangle(){
+		VBO = 0;
+		VAO = 0;
+		shaderProgram = 0;
+	}
 
 	using namespace globGL;
     globGL::STATUS_GL init_t(Triangle& t, 

@@ -1,17 +1,17 @@
 #include <iostream>
 
-#define NUM_TRIANGLES 2
-
 #include "app.hpp"
 
 #include "global.hpp"
 #include "objects.hpp"
 
+static constexpr int num_triangles = 2;
+
 namespace appgl {
 	using namespace globGL;
     App::App(fygl::Window *win) : main_window(win) {}
     STATUS_GL App::init(){
-    	triangles.reserve(NUM_TRIANGLES);
+    	triangles.reserve(num_triangles);
         if (!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress)) {
             std::cerr << "Failed to init GLAD\n";
             return STATUS_GL::ERROR_GLAD_INIT;
@@ -39,14 +39,26 @@ namespace appgl {
         if (result != STATUS_GL::SUCESS && result_two != STATUS_GL::SUCESS) {
        		return result; 
         }
-		triangles.emplace_back(triangle);
-        triangles.emplace_back(triangle_two);
+		triangles.emplace_back(std::move(triangle));
+        triangles.emplace_back(std::move(triangle_two));
         glViewport(0, 0, main_window->width, main_window->height);
         return STATUS_GL::SUCESS;
     }
     void App::win_clear(objGL::RGB& color){
         glClearColor(color.r, color.g, color.b, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT);
+    }
+	App::~App(){
+		destroy_app();
+		triangles.clear();
+		std::cout << "[OK]: App exit successfully" << std::endl;
+	}
+    void App::destroy_app(){
+    	for (auto& obj : triangles) {
+    		glDeleteVertexArrays(1, &obj.VAO);
+    		glDeleteBuffers(1, &obj.VBO);
+    		glDeleteProgram(obj.shaderProgram);
+    	}
     }
     void App::render() {
         int n = 200;
@@ -73,5 +85,4 @@ namespace appgl {
             glfwSwapBuffers(main_window->w_ptr);
         }
     }
-
 } // namespace appgl
