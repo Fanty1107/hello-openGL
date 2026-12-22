@@ -7,11 +7,12 @@ namespace objGL {
 	Triangle::Triangle(){}
 
 	using namespace globGL;
-    globGL::STATUS_GL init_t(std::vector<float> vertices ,Triangle& t){
+    globGL::STATUS_GL init_t(Triangle& t, 
+    		std::filesystem::path const& vertex_path, std::filesystem::path const& fragment_path){
     	size_t size_vertex = 0;
     	size_t size_frag = 0;
-		std::unique_ptr<char[]> vertexShaderSource = read_file("../shaders/vertex.glsl", &size_vertex);
-		std::unique_ptr<char[]> fragmentShaderSource = read_file("../shaders/fragment.glsl", &size_frag);
+		std::unique_ptr<char[]> vertexShaderSource = read_file(vertex_path, &size_vertex);
+		std::unique_ptr<char[]> fragmentShaderSource = read_file(fragment_path, &size_frag);
 
 		if (!vertexShaderSource || !fragmentShaderSource) {
 			return STATUS_GL::ERROR_READ_FILE;	
@@ -64,8 +65,8 @@ namespace objGL {
     	glBindBuffer(GL_ARRAY_BUFFER, VBO);
     	glBufferData(
     			GL_ARRAY_BUFFER,
-    			static_cast<GLsizeiptr>(vertices.size() * sizeof(float)),
-    			vertices.data(),
+    			static_cast<GLsizeiptr>(t.vertices.size() * sizeof(float)),
+    			t.vertices.data(),
     			GL_STATIC_DRAW
     			);
 

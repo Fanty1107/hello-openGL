@@ -10,8 +10,7 @@
 namespace appgl {
     class App {
     	private:
-			objGL::Triangle triangle;
-			std::vector<float> vertices;
+			std::vector<objGL::Triangle>triangles;
     	public:
         	fygl::Window *main_window;
 			globGL::STATUS_GL init();
